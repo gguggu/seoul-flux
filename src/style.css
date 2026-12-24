@@ -39,6 +39,8 @@ h1 { font-size: 17px; font-weight: 400; }
 #clock { display: block; font-size: clamp(44px, 7vw, 76px); line-height: 1.1; font-variant-numeric: tabular-nums; }
 #day { font-size: 17px; }
 .sources { margin-top: 4px; color: var(--quiet); }
+.sources:empty { display: none; }
+.flow-note { max-width: 20em; margin-top: 4px; font-size: 13px; color: var(--quiet); }
 .sources::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--text); vertical-align: 1px; }
 
 #detail {

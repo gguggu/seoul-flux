@@ -1,6 +1,6 @@
 import { stateAt } from "./shared/evaluate.ts";
 import type { Reading } from "./shared/live.ts";
-import { type Intersection, type Model, MOVEMENTS, movementIndex, type Road, type State } from "./shared/signal.ts";
+import { type Intersection, type Model, MOVEMENTS, movementIndex, type Road } from "./shared/signal.ts";
 
 export type Approach = { id: number; direction: number; path: [number, number][] };
 
@@ -10,7 +10,10 @@ const METERS_PER_DEGREE = 111_320;
 export class SignalField {
   readonly approaches: Approach[];
   readonly names = new Map<number, string>();
+  /** 접근로별 색. 직진 신호가 없으면 좌회전 신호다 */
   readonly states: Uint8Array;
+  /** 접근로별 직진 신호만 */
+  readonly straight: Uint8Array;
   readonly centers = new Map<number, [lon: number, lat: number]>();
   /** 지금 화면에 실측으로 나오는 교차로 */
   measured: number[] = [];
@@ -35,16 +38,18 @@ export class SignalField {
       else this.byIntersection.push({ id, from: i, to: i + 1 });
     });
     this.states = new Uint8Array(this.approaches.length);
+    this.straight = new Uint8Array(this.approaches.length);
   }
 
-  /** 유효한 실측이 있는 이동류는 실측으로, 나머지는 모델로 채운다. */
+  /** 그 시각에 유효한 실측이 있는 이동류는 실측으로, 나머지는 모델로 채운다. */
   statesOf(id: number, model: Model, second: number, reading: Reading | undefined, epoch: number) {
     const states = stateAt(model.schedules[id], second, this.scratch);
     this.live.fill(0);
-    if (reading) for (const [m, state, until] of reading.moves) if (epoch < until) { states[m] = state; this.live[m] = 1; }
+    if (reading && epoch >= reading.at) for (const [m, state, until] of reading.moves) if (epoch < until) { states[m] = state; this.live[m] = 1; }
     return { states, live: this.live };
   }
 
+  /** 화면에 쓸 상태와 실측/예측 개수를 갱신한다. */
   update(model: Model, second: number, readings: ReadonlyMap<number, Reading> = new Map(), epoch = 0) {
     this.measured = [];
     this.predicted = 0;
@@ -55,11 +60,20 @@ export class SignalField {
         const straight = movementIndex(this.approaches[i].direction, 0), left = straight + 1;
         // 직진 신호가 없는 접근로(삼거리의 끝 등)는 좌회전 신호로 칠한다
         const used = s[straight] ? straight : left;
-        this.states[i] = s[used] as State;
-        if (this.states[i]) { known = true; measured ||= live[used] === 1; }
+        this.straight[i] = s[straight];
+        this.states[i] = s[used];
+        if (s[used]) { known = true; measured ||= live[used] === 1; }
       }
       if (measured) this.measured.push(id);
       else if (known) this.predicted++;
+    }
+  }
+
+  /** 화면은 그대로 두고 직진 신호만 out에 채운다. 흐름을 지난 시각부터 계산할 때 쓴다. */
+  fillStraight(out: Uint8Array, model: Model, second: number, readings: ReadonlyMap<number, Reading>, epoch: number) {
+    for (const { id, from, to } of this.byIntersection) {
+      const { states } = this.statesOf(id, model, second, readings.get(id), epoch);
+      for (let i = from; i < to; i++) out[i] = states[movementIndex(this.approaches[i].direction, 0)];
     }
   }
 }
