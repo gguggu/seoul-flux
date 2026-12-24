@@ -1,0 +1,30 @@
+{
+  "name": "seoul-flux",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@10.30.3",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "model": "node pipeline/build.ts",
+    "live:check": "node --env-file=.env pipeline/live-check.ts"
+  },
+  "dependencies": {
+    "@deck.gl/core": "9.4.3",
+    "@deck.gl/layers": "9.4.3",
+    "@deck.gl/mapbox": "9.4.3",
+    "maplibre-gl": "6.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}
