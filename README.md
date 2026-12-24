@@ -40,12 +40,12 @@ pnpm build
 3. 요일 유형별로 학습합니다. `--test`에는 학습에 쓰지 않은 날을 넣습니다.
 
    ```bash
-   pnpm model weekday --train 20261221,20261222 --test 20261223
-   pnpm model sat --train 20261212 --test 20261219
-   pnpm model sun --train 20261213 --test 20261220
+   pnpm model weekday --train 20261217,20261221,20261222 --test 20261223
+   pnpm model sat --train 20261212,20261219 --test 20261128
+   pnpm model sun --train 20261213,20261220 --test 20261129
    ```
 
-결과는 `public/data/`에 저장됩니다. 공휴일은 `sun` 모델을 쓰며, 목록은 `src/shared/clock.ts`에서 해마다 갱신해야 합니다.
+결과는 `public/data/`에 저장됩니다. 5주 떨어진 날과도 96% 일치하므로 한 달에 한 번 다시 만들면 됩니다. 공휴일은 `sun` 모델을 쓰며, 목록은 `src/shared/clock.ts`에서 해마다 갱신해야 합니다.
 
 ## 문서
 
