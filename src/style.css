@@ -1,0 +1,101 @@
+/* 서울시 전용 글꼴. 서울 도로 표지와 안내판에서 쓰는 서체다. */
+@font-face {
+  font-family: "Seoul Namsan";
+  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_two@1.0/SeoulNamsanM.woff") format("woff");
+  font-display: swap;
+}
+
+:root {
+  --land: #131c2b;
+  --river: #22344f;
+  --raised: #1c293d;
+  --text: #e8eef6;
+  --quiet: #a3b1c4;
+  --green: #3df0b5;
+  --amber: #ffc04a;
+  --red: #e0526a;
+  --unknown: #7a889c;
+  color-scheme: dark;
+  font: 15px/1.5 "Seoul Namsan", system-ui, sans-serif;
+  color: var(--text);
+  background: var(--land);
+}
+
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; }
+[hidden] { display: none !important; }
+#map { position: fixed; inset: 0; }
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+header {
+  position: fixed;
+  top: max(20px, env(safe-area-inset-top));
+  left: max(24px, env(safe-area-inset-left));
+  pointer-events: none;
+  text-shadow: 0 0 12px var(--land), 0 0 4px var(--land);
+}
+h1 { font-size: 17px; font-weight: 400; }
+#clock { display: block; font-size: clamp(44px, 7vw, 76px); line-height: 1.1; font-variant-numeric: tabular-nums; }
+#day { font-size: 17px; }
+.sources { margin-top: 4px; color: var(--quiet); }
+.sources::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--text); vertical-align: 1px; }
+
+#detail {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  width: min(320px, calc(100vw - 32px));
+  max-height: calc(100vh - 160px);
+  overflow: auto;
+  padding: 18px 20px 20px;
+  background: var(--raised);
+  border-radius: 4px;
+}
+#detail h2 { font-size: 20px; font-weight: 400; line-height: 1.3; padding-right: 32px; }
+#detail .close { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border: 0; background: none; font-size: 22px; line-height: 1; cursor: pointer; }
+#detail table { width: 100%; margin: 14px 0; border-collapse: collapse; }
+#detail th { font-weight: 400; text-align: left; color: var(--quiet); }
+#detail th, #detail td { padding: 5px 0; }
+#detail td::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; background: var(--lamp); }
+#detail td.none::before { display: none; }
+#detail .green { --lamp: var(--green); }
+#detail .amber { --lamp: var(--amber); }
+#detail .red { --lamp: var(--red); }
+#detail .unknown { --lamp: var(--unknown); }
+#detail td.guess { opacity: 0.45; }
+#detail p { color: var(--quiet); }
+#detail p.measured { color: var(--text); }
+
+#notice { position: fixed; top: 45%; left: 50%; translate: -50% -50%; width: min(420px, calc(100vw - 48px)); padding: 20px 24px; background: var(--raised); border-radius: 4px; }
+
+footer {
+  position: fixed;
+  inset: auto 0 0;
+  padding: 40px 24px max(14px, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, var(--land) 45%);
+  pointer-events: none;
+}
+.controls { display: flex; align-items: center; gap: 14px; pointer-events: auto; }
+.controls button, .controls select { height: 40px; padding: 0 14px; border: 0; border-radius: 4px; background: var(--raised); cursor: pointer; white-space: nowrap; }
+.controls button[aria-pressed="true"] { background: var(--text); color: var(--land); }
+.speeds { display: flex; gap: 2px; }
+#time { flex: 1; min-width: 80px; height: 40px; accent-color: var(--text); cursor: pointer; }
+.legal { margin-top: 8px; font-size: 13px; color: var(--quiet); }
+.legal a { color: inherit; pointer-events: auto; }
+.maplibregl-map .maplibregl-ctrl-bottom-right { right: 14px; bottom: 96px; }
+.maplibregl-ctrl-bottom-right .maplibregl-ctrl-group { background: var(--raised); border-radius: 4px; box-shadow: none; }
+.maplibregl-ctrl-group button { width: 40px; height: 40px; }
+.maplibregl-ctrl-group button + button { border-top-color: var(--land); }
+.maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: invert(1); }
+
+@media (max-width: 640px) {
+  header { left: 16px; top: 14px; }
+  #detail { top: auto; bottom: 168px; right: 16px; max-height: 42vh; }
+  footer { padding-inline: 16px; }
+  .controls { flex-wrap: wrap; gap: 8px; }
+  #time { flex-basis: 100%; order: -1; }
+  .controls button, .controls select { height: 44px; padding: 0 12px; }
+  .speeds { margin-left: auto; }
+  .maplibregl-map .maplibregl-ctrl-bottom-right { display: none; }
+}
